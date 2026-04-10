@@ -185,7 +185,6 @@ class _HistoryScreenState extends State<HistoryScreen> with WidgetsBindingObserv
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<int>(
-                    initialValue: _selectedProviderIndex,
                     dropdownColor: Colors.black87,
                     key: ValueKey(_selectedProviderIndex),
                     decoration: InputDecoration(
@@ -215,7 +214,6 @@ class _HistoryScreenState extends State<HistoryScreen> with WidgetsBindingObserv
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<HistoryRange>(
-                    initialValue: _selectedRange,
                     dropdownColor: Colors.black87,
                     key: ValueKey(_selectedRange),
                     decoration: InputDecoration(

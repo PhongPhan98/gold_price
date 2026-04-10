@@ -26,7 +26,11 @@ class BaoTinMinhChauService {
       final jsonResponse = json.decode(response.body) as Map<String, dynamic>;
       final dataList = jsonResponse['DataList']?['Data'] as List<dynamic>? ?? [];
 
-      return dataList.map((data) {
+      return dataList.where((data) {
+        final row = data['@row'];
+        final name = data['@n_$row']?.toString() ?? 'Unknown';
+        return name.contains('VÀNG');
+      }).map((data) {
         final row = data['@row'];
         return GoldPriceEntry(
           name: data['@n_$row']?.toString() ?? 'Unknown',
