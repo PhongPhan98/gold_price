@@ -35,7 +35,6 @@ dependencies:
   xml: ^6.1.0
   flutter_native_splash: ^2.4.6
   shared_preferences: ^2.5.3
-  in_app_purchase: ^3.2.0
   path_provider: ^2.1.4
   share_plus: ^10.0.2
 

@@ -9,9 +9,15 @@ void main() {
 
     expect(find.byType(MaterialApp), findsOneWidget);
     expect(find.byIcon(Icons.compare_arrows), findsWidgets);
-    expect(find.byIcon(Icons.workspace_premium_outlined), findsOneWidget);
-    expect(find.text('Mở màn hình so sánh nhanh'), findsOneWidget);
-    expect(find.text('Thiết lập cảnh báo'), findsOneWidget);
-    expect(find.text('Xem lịch sử giá'), findsOneWidget);
+    expect(find.text('So sánh nhanh'), findsWidgets);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pump();
+
+    expect(find.text('Cảnh báo giá'), findsOneWidget);
+    expect(find.text('So sánh nhanh'), findsWidgets);
+    expect(find.text('Lịch sử giá'), findsOneWidget);
+    expect(find.text('Portfolio vàng'), findsNothing);
+    expect(find.text('Nâng cấp Premium'), findsNothing);
   });
 }

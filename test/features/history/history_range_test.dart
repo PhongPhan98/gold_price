@@ -8,11 +8,5 @@ void main() {
       expect(HistoryRange.thirtyDays.pointCount, 30);
       expect(HistoryRange.ninetyDays.pointCount, 90);
     });
-
-    test('premium requirement is enabled for long ranges', () {
-      expect(HistoryRange.sevenDays.premiumRequired, isFalse);
-      expect(HistoryRange.thirtyDays.premiumRequired, isTrue);
-      expect(HistoryRange.ninetyDays.premiumRequired, isTrue);
-    });
   });
 }

@@ -79,10 +79,10 @@ class ProviderPriceScreen extends StatelessWidget {
               SizedBox(
                 height: MediaQuery.sizeOf(context).height * 0.72,
                 child: isLoading
-                    ? const Center(
+                    ? Center(
                         child: Semantics(
                           label: 'Đang tải dữ liệu giá vàng',
-                          child: CircularProgressIndicator(),
+                          child: const CircularProgressIndicator(),
                         ),
                       )
                     : entries.isEmpty

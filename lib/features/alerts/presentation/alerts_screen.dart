@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../premium/models/premium_status.dart';
-import '../../premium/presentation/premium_paywall_screen.dart';
-import '../../premium/services/premium_state_controller.dart';
 import '../data/price_alert_storage.dart';
 import '../models/price_alert.dart';
 
@@ -17,15 +13,10 @@ class AlertsScreen extends StatefulWidget {
 class _AlertsScreenState extends State<AlertsScreen> {
   final PriceAlertStorage _storage = PriceAlertStorage();
   final TextEditingController _targetPriceController = TextEditingController();
-  final PremiumStateController _premiumStateController = PremiumStateController();
 
   List<PriceAlert> _alerts = [];
   String _selectedProvider = 'Mi Hồng';
   PriceAlertDirection _selectedDirection = PriceAlertDirection.above;
-  PremiumStatus _premiumStatus = const PremiumStatus(
-    plan: PremiumPlan.free,
-    isActive: false,
-  );
 
   @override
   void initState() {
@@ -35,14 +26,11 @@ class _AlertsScreenState extends State<AlertsScreen> {
 
   Future<void> _loadScreenData() async {
     final alerts = await _storage.loadAlerts();
-    await _premiumStateController.refresh();
-    final premiumStatus = _premiumStateController.status;
     if (!mounted) {
       return;
     }
     setState(() {
       _alerts = alerts;
-      _premiumStatus = premiumStatus;
     });
   }
 
@@ -53,24 +41,11 @@ class _AlertsScreenState extends State<AlertsScreen> {
       return;
     }
 
-    final needsPremium = _alerts.isNotEmpty;
-    if (needsPremium && !_premiumStatus.isPremium) {
-      if (!mounted) {
-        return;
-      }
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const PremiumPaywallScreen()),
-      ).then((_) => _loadScreenData());
-      return;
-    }
-
     final nextAlert = PriceAlert(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       provider: _selectedProvider,
       targetPrice: targetPrice,
       direction: _selectedDirection,
-      isPremium: needsPremium,
     );
 
     final updatedAlerts = [..._alerts, nextAlert];
@@ -88,9 +63,15 @@ class _AlertsScreenState extends State<AlertsScreen> {
   }
 
   Future<void> _toggleAlert(PriceAlert alert) async {
-    final updatedAlerts = _alerts
-        .map((item) => item.id == alert.id ? item.copyWith(isEnabled: !item.isEnabled) : item)
-        .toList();
+    final updatedAlerts =
+        _alerts
+            .map(
+              (item) =>
+                  item.id == alert.id
+                      ? item.copyWith(isEnabled: !item.isEnabled)
+                      : item,
+            )
+            .toList();
     await _storage.saveAlerts(updatedAlerts);
     if (!mounted) {
       return;
@@ -114,17 +95,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
     _showToast('Đã xóa cảnh báo');
   }
 
-  void _openPremiumPaywall() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const PremiumPaywallScreen()),
-    ).then((_) => _loadScreenData());
-  }
-
   void _showToast(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override
@@ -135,13 +107,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final freeAlertsUsed = _alerts.where((item) => !item.isPremium).length;
-    final premiumAlertsCount = _alerts.where((item) => item.isPremium).length;
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Cảnh báo giá'),
-      ),
+      appBar: AppBar(title: const Text('Cảnh báo giá')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -152,12 +119,9 @@ class _AlertsScreenState extends State<AlertsScreen> {
                 spacing: 10,
                 runSpacing: 10,
                 children: [
-                  _MetricChip(label: 'Free', value: '$freeAlertsUsed / 1'),
-                  _MetricChip(label: 'Premium', value: '$premiumAlertsCount'),
                   _MetricChip(
-                    label: 'Gói',
-                    value: _premiumStatus.isPremium ? 'Premium' : 'Free',
-                    highlight: _premiumStatus.isPremium,
+                    label: 'Tổng số cảnh báo',
+                    value: '${_alerts.length}',
                   ),
                 ],
               ),
@@ -183,8 +147,14 @@ class _AlertsScreenState extends State<AlertsScreen> {
                     value: _selectedProvider,
                     dropdownColor: Colors.black87,
                     items: const [
-                      DropdownMenuItem(value: 'Bảo Tín Minh Châu', child: Text('Bảo Tín Minh Châu')),
-                      DropdownMenuItem(value: 'Mi Hồng', child: Text('Mi Hồng')),
+                      DropdownMenuItem(
+                        value: 'Bảo Tín Minh Châu',
+                        child: Text('Bảo Tín Minh Châu'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Mi Hồng',
+                        child: Text('Mi Hồng'),
+                      ),
                       DropdownMenuItem(value: 'Doji', child: Text('Doji')),
                     ],
                     onChanged: (value) {
@@ -232,34 +202,19 @@ class _AlertsScreenState extends State<AlertsScreen> {
                     label: 'Tạo cảnh báo giá mới',
                     button: true,
                     child: ElevatedButton.icon(
-                      onPressed: _targetPriceController.text.trim().isEmpty ? null : _addAlert,
+                      onPressed:
+                          _targetPriceController.text.trim().isEmpty
+                              ? null
+                              : _addAlert,
                       icon: const Icon(Icons.add_alert),
-                      label: Text(
-                        _alerts.isEmpty
-                            ? 'Tạo cảnh báo miễn phí'
-                            : _premiumStatus.isPremium
-                                ? 'Tạo thêm cảnh báo'
-                                : 'Tạo thêm cảnh báo (Premium)',
-                      ),
+                      label: const Text('Tạo cảnh báo'),
                     ),
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    _alerts.isEmpty
-                        ? 'Bạn có thể tạo 1 cảnh báo miễn phí.'
-                        : _premiumStatus.isPremium
-                            ? 'Bạn có thể tạo nhiều cảnh báo hơn.'
-                            : 'Bạn đã dùng hết giới hạn miễn phí. Nâng cấp để thêm cảnh báo.',
+                    'Tạo nhiều cảnh báo để theo dõi các mức giá khác nhau.',
                     style: const TextStyle(color: Colors.white70, height: 1.35),
                   ),
-                  if (!_premiumStatus.isPremium) ...[
-                    const SizedBox(height: 10),
-                    OutlinedButton.icon(
-                      onPressed: _openPremiumPaywall,
-                      icon: const Icon(Icons.workspace_premium_outlined),
-                      label: const Text('Xem quyền lợi Premium'),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -267,7 +222,11 @@ class _AlertsScreenState extends State<AlertsScreen> {
           const SizedBox(height: 12),
           const Text(
             'Danh sách cảnh báo',
-            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 10),
           if (_alerts.isEmpty)
@@ -279,7 +238,10 @@ class _AlertsScreenState extends State<AlertsScreen> {
             return Card(
               margin: const EdgeInsets.only(bottom: 10),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -300,17 +262,6 @@ class _AlertsScreenState extends State<AlertsScreen> {
                                 : 'Báo khi giá thấp hơn mức này',
                             style: const TextStyle(color: Colors.white70),
                           ),
-                          if (alert.isPremium)
-                            const Padding(
-                              padding: EdgeInsets.only(top: 6),
-                              child: Text(
-                                'Cảnh báo Premium',
-                                style: TextStyle(
-                                  color: AppTheme.accent,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
                         ],
                       ),
                     ),
@@ -343,15 +294,10 @@ class _AlertsScreenState extends State<AlertsScreen> {
 }
 
 class _MetricChip extends StatelessWidget {
-  const _MetricChip({
-    required this.label,
-    required this.value,
-    this.highlight = false,
-  });
+  const _MetricChip({required this.label, required this.value});
 
   final String label;
   final String value;
-  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -360,19 +306,20 @@ class _MetricChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: highlight ? Colors.greenAccent.withValues(alpha: 0.45) : Colors.white12,
-        ),
+        border: Border.all(color: Colors.white12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: Colors.white60, fontSize: 12)),
+          Text(
+            label,
+            style: const TextStyle(color: Colors.white60, fontSize: 12),
+          ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: TextStyle(
-              color: highlight ? Colors.greenAccent : Colors.white,
+            style: const TextStyle(
+              color: Colors.white,
               fontWeight: FontWeight.bold,
             ),
           ),

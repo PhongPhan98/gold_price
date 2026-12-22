@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../../../../core/models/gold_price_entry.dart';
 import '../../../../core/network/gold_price_exception.dart';
 import '../../../../core/network/network_constants.dart';
+import '../../../../core/utils/date_time_formatter.dart';
 
 class BaoTinMinhChauService {
   Future<List<GoldPriceEntry>> fetchPrices() async {
@@ -12,7 +13,7 @@ class BaoTinMinhChauService {
       final response = await http
           .get(
             Uri.parse(
-              'http://api.btmc.vn/api/BTMCAPI/getpricebtmc?key=3kd8ub1llcg9t45hnoh8hmn7t5kc2v',
+              'https://api-finance-t19.24hmoney.vn/v1/web/world-stock/gold-price/all',
             ),
           )
           .timeout(NetworkConstants.requestTimeout);
@@ -24,21 +25,24 @@ class BaoTinMinhChauService {
       }
 
       final jsonResponse = json.decode(response.body) as Map<String, dynamic>;
-      final dataList = jsonResponse['DataList']?['Data'] as List<dynamic>? ?? [];
+      final dataList = jsonResponse['data'] as List<dynamic>? ?? [];
 
-      return dataList.where((data) {
-        final row = data['@row'];
-        final name = data['@n_$row']?.toString() ?? 'Unknown';
-        return name.contains('VÀNG');
-      }).map((data) {
-        final row = data['@row'];
-        return GoldPriceEntry(
-          name: data['@n_$row']?.toString() ?? 'Unknown',
-          buyPrice: data['@pb_$row']?.toString() ?? '0',
-          sellPrice: data['@ps_$row']?.toString() ?? '0',
-          updatedAt: data['@d_$row']?.toString() ?? 'Unknown',
-        );
-      }).toList();
+      return dataList
+          .whereType<Map<String, dynamic>>()
+          .where((row) => row['company_key'] == 'bao-tin-minh-chau')
+          .map((row) {
+            return GoldPriceEntry(
+              name: row['company']?.toString() ?? 'Unknown',
+              buyPrice: row['buy_price_today']?.toString() ?? '0',
+              sellPrice: row['sell_price_today']?.toString() ?? '0',
+              updatedAt: _formatTimestamp(row['time_crawl']),
+              buyChange: row['buy_change']?.toString(),
+              sellChange: row['sell_change']?.toString(),
+              buyChangePercent: row['percent_buy']?.toString(),
+              sellChangePercent: row['percent_sell']?.toString(),
+            );
+          })
+          .toList();
     } on GoldPriceException {
       rethrow;
     } catch (_) {
@@ -46,5 +50,16 @@ class BaoTinMinhChauService {
         'Không thể kết nối tới nguồn giá vàng BTMC. Vui lòng thử lại.',
       );
     }
+  }
+
+  String _formatTimestamp(Object? timestamp) {
+    final seconds = int.tryParse(timestamp?.toString() ?? '');
+    if (seconds == null) {
+      return 'Unknown';
+    }
+
+    return DateTimeFormatter.ddMMyyyyHHmm(
+      DateTime.fromMillisecondsSinceEpoch(seconds * 1000),
+    );
   }
 }

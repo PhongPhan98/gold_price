@@ -8,7 +8,8 @@ import '../../../../core/network/network_constants.dart';
 
 class BaoTinManhHaiService {
   static const String _graphqlEndpoint = 'https://baotinmanhhai.vn/api/graphql';
-  static const String _htmlFallbackUrl = 'http://baotinmanhhai.vn/vi/bang-gia-vang';
+  static const String _htmlFallbackUrl =
+      'http://baotinmanhhai.vn/vi/bang-gia-vang';
 
   Future<List<GoldPriceEntry>> fetchPrices() async {
     try {
@@ -44,35 +45,34 @@ class BaoTinManhHaiService {
           headers: const {'Content-Type': 'application/json'},
           body: jsonEncode({
             'operationName': 'GetGoldRates',
-            'query':
-                '''query GetGoldRates {
-  goldRates {
-    items {
-      code
-      name
-      vendor_name
-      buy_price
-      sell_price
-      unit
-      weight
-      trend
-      trend_value
-      sparkline_data
-      sell_sparkline_data
-      last_updated
-      rate_image
-    }
-    total_count
-    ticker_config {
-      max_items
-      cta_label
-      cta_url
-      link_label
-      link_url
-      ticker_media
-    }
-  }
-}''',
+            'query': '''query GetGoldRates {
+                goldRates {
+                  items {
+                    code
+                    name
+                    vendor_name
+                    buy_price
+                    sell_price
+                    unit
+                    weight
+                    trend
+                    trend_value
+                    sparkline_data
+                    sell_sparkline_data
+                    last_updated
+                    rate_image
+                  }
+                  total_count
+                  ticker_config {
+                    max_items
+                    cta_label
+                    cta_url
+                    link_label
+                    link_url
+                    ticker_media
+                  }
+                }
+              }''',
           }),
         )
         .timeout(NetworkConstants.requestTimeout);
@@ -92,7 +92,8 @@ class BaoTinManhHaiService {
     }
 
     final items = (jsonData['data'] as Map<String, dynamic>?)?['goldRates'];
-    final rows = (items as Map<String, dynamic>?)?['items'] as List<dynamic>? ?? [];
+    final rows =
+        (items as Map<String, dynamic>?)?['items'] as List<dynamic>? ?? [];
 
     return rows
         .map((item) {
@@ -140,7 +141,10 @@ class BaoTinManhHaiService {
     return entries;
   }
 
-  List<GoldPriceEntry> _extractEntriesFromHtml(String html, {required String updatedAt}) {
+  List<GoldPriceEntry> _extractEntriesFromHtml(
+    String html, {
+    required String updatedAt,
+  }) {
     final rowRegExp = RegExp(
       r'<div class="grid items-center gap-1\.5 lg:gap-4 odd:bg-white even:bg-soft-almond[\s\S]*?<div class="flex items-center justify-center max-md:hidden">',
       caseSensitive: false,
@@ -163,10 +167,11 @@ class BaoTinManhHaiService {
     for (final row in rows) {
       final block = row.group(0) ?? '';
       final name = nameRegExp.firstMatch(block)?.group(1)?.trim() ?? 'N/A';
-      final prices = priceRegExp
-          .allMatches(block)
-          .map((m) => _normalizePrice(m.group(1) ?? ''))
-          .toList();
+      final prices =
+          priceRegExp
+              .allMatches(block)
+              .map((m) => _normalizePrice(m.group(1) ?? ''))
+              .toList();
 
       if (prices.length < 2) {
         continue;

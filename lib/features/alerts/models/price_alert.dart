@@ -4,7 +4,6 @@ class PriceAlert {
     required this.provider,
     required this.targetPrice,
     required this.direction,
-    required this.isPremium,
     this.isEnabled = true,
   });
 
@@ -12,7 +11,6 @@ class PriceAlert {
   final String provider;
   final String targetPrice;
   final PriceAlertDirection direction;
-  final bool isPremium;
   final bool isEnabled;
 
   PriceAlert copyWith({
@@ -20,7 +18,6 @@ class PriceAlert {
     String? provider,
     String? targetPrice,
     PriceAlertDirection? direction,
-    bool? isPremium,
     bool? isEnabled,
   }) {
     return PriceAlert(
@@ -28,7 +25,6 @@ class PriceAlert {
       provider: provider ?? this.provider,
       targetPrice: targetPrice ?? this.targetPrice,
       direction: direction ?? this.direction,
-      isPremium: isPremium ?? this.isPremium,
       isEnabled: isEnabled ?? this.isEnabled,
     );
   }
@@ -39,7 +35,6 @@ class PriceAlert {
       'provider': provider,
       'targetPrice': targetPrice,
       'direction': direction.name,
-      'isPremium': isPremium,
       'isEnabled': isEnabled,
     };
   }
@@ -53,13 +48,9 @@ class PriceAlert {
         (item) => item.name == json['direction'],
         orElse: () => PriceAlertDirection.above,
       ),
-      isPremium: json['isPremium'] as bool? ?? false,
       isEnabled: json['isEnabled'] as bool? ?? true,
     );
   }
 }
 
-enum PriceAlertDirection {
-  above,
-  below,
-}
+enum PriceAlertDirection { above, below }

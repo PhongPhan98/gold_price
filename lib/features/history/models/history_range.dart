@@ -1,8 +1,4 @@
-enum HistoryRange {
-  sevenDays,
-  thirtyDays,
-  ninetyDays,
-}
+enum HistoryRange { sevenDays, thirtyDays, ninetyDays }
 
 extension HistoryRangeX on HistoryRange {
   int get pointCount {
@@ -25,9 +21,5 @@ extension HistoryRangeX on HistoryRange {
       case HistoryRange.ninetyDays:
         return '90 ngày';
     }
-  }
-
-  bool get premiumRequired {
-    return this != HistoryRange.sevenDays;
   }
 }

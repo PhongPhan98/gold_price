@@ -10,14 +10,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../alerts/presentation/alerts_screen.dart';
-import '../../premium/presentation/premium_paywall_screen.dart';
 import '../../compare/presentation/compare_screen.dart';
 import '../../gold_prices/presentation/baotinminhchau_gold_price_page.dart';
 import '../../gold_prices/presentation/doji_gold_price_page.dart';
 import '../../gold_prices/presentation/baotinmanhhai_gold_price_page.dart';
 import '../../gold_prices/presentation/mihong_gold_price_page.dart';
 import '../../history/presentation/history_screen.dart';
-import '../../portfolio/presentation/portfolio_screen.dart';
 import '../data/favorite_provider_storage.dart';
 import '../data/home_summary_service.dart';
 import '../models/provider_summary.dart';
@@ -149,9 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openCompareScreen() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => CompareScreen(summaries: _summaries),
-      ),
+      MaterialPageRoute(builder: (_) => CompareScreen(summaries: _summaries)),
     );
   }
 
@@ -235,13 +231,15 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
 
-    final buyHint = bestBuyForUser == null || lowestSell == null
-        ? 'Mua vào: chưa đủ dữ liệu so sánh.'
-        : 'Mua vào tốt: ${bestBuyForUser.title} (${_formatCompactVnd(lowestSell)}đ/chỉ)';
+    final buyHint =
+        bestBuyForUser == null || lowestSell == null
+            ? 'Mua vào: chưa đủ dữ liệu so sánh.'
+            : 'Mua vào tốt: ${bestBuyForUser.title} (${_formatCompactVnd(lowestSell)}đ/chỉ)';
 
-    final sellHint = bestSellForUser == null || highestBuy == null
-        ? 'Bán ra: chưa đủ dữ liệu so sánh.'
-        : 'Bán ra tốt: ${bestSellForUser.title} (${_formatCompactVnd(highestBuy)}đ/chỉ)';
+    final sellHint =
+        bestSellForUser == null || highestBuy == null
+            ? 'Bán ra: chưa đủ dữ liệu so sánh.'
+            : 'Bán ra tốt: ${bestSellForUser.title} (${_formatCompactVnd(highestBuy)}đ/chỉ)';
 
     final activeCount = summaries.where((s) => !s.hasError).length;
     final meta = 'So sánh $activeCount/${summaries.length} nguồn khả dụng';
@@ -297,7 +295,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _shareInsightAsImage(_DailyInsightData insight) async {
     try {
       final boundary =
-          _insightCardBoundaryKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+          _insightCardBoundaryKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
       if (boundary == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Chưa thể tạo ảnh, vui lòng thử lại.')),
@@ -321,19 +320,16 @@ class _HomeScreenState extends State<HomeScreen> {
       );
       await file.writeAsBytes(pngBytes, flush: true);
 
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path)],
-          text: _buildShareTextShort(insight),
-        ),
-      );
+      await Share.shareXFiles([
+        XFile(file.path),
+      ], text: _buildShareTextShort(insight));
     } catch (_) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Chia sẻ ảnh thất bại.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Chia sẻ ảnh thất bại.')));
     }
   }
 
@@ -343,17 +339,18 @@ class _HomeScreenState extends State<HomeScreen> {
       for (final summary in _summaries) summary.title: summary,
     };
 
-    final orderedItems = [..._items]
-      ..sort((a, b) {
-        final aFav = _favoriteTitles.contains(a.title);
-        final bFav = _favoriteTitles.contains(b.title);
-        if (aFav == bFav) {
-          return a.title.compareTo(b.title);
-        }
-        return aFav ? -1 : 1;
-      });
+    final orderedItems = [..._items]..sort((a, b) {
+      final aFav = _favoriteTitles.contains(a.title);
+      final bFav = _favoriteTitles.contains(b.title);
+      if (aFav == bFav) {
+        return a.title.compareTo(b.title);
+      }
+      return aFav ? -1 : 1;
+    });
 
     final insight = _buildDailyInsight(_summaries);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final metaTextColor = isDark ? Colors.white60 : const Color(0xFF735D5D);
 
     return Scaffold(
       appBar: AppBar(
@@ -373,13 +370,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert),
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'alerts', child: Text('Cảnh báo giá')),
-              PopupMenuItem(value: 'compare', child: Text('So sánh nhanh')),
-              PopupMenuItem(value: 'history', child: Text('Lịch sử giá')),
-              PopupMenuItem(value: 'portfolio', child: Text('Portfolio vàng')),
-              PopupMenuItem(value: 'premium', child: Text('Nâng cấp Premium')),
-            ],
+            itemBuilder:
+                (context) => const [
+                  PopupMenuItem(value: 'alerts', child: Text('Cảnh báo giá')),
+                  PopupMenuItem(value: 'compare', child: Text('So sánh nhanh')),
+                  PopupMenuItem(value: 'history', child: Text('Lịch sử giá')),
+                ],
             onSelected: (value) {
               switch (value) {
                 case 'alerts':
@@ -396,22 +392,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (_) => HistoryScreen(summaries: _summaries),
-                    ),
-                  );
-                  break;
-                case 'portfolio':
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => PortfolioScreen(summaries: _summaries),
-                    ),
-                  );
-                  break;
-                case 'premium':
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const PremiumPaywallScreen(),
                     ),
                   );
                   break;
@@ -517,7 +497,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               }),
             const SizedBox(height: 6),
-            const Center(
+            Center(
               child: Text(
                 'v1.0.0',
                 style: TextStyle(color: metaTextColor, fontSize: 12),
@@ -529,7 +509,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-
 
 enum _InsightThemeMode { dark, light }
 
@@ -569,9 +548,10 @@ class _DailyInsightCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = themeMode == _InsightThemeMode.dark;
-    final backgroundGradient = isDark
-        ? const [Color(0xFF3A2921), Color(0xFF231717)]
-        : const [Color(0xFFF8EFD0), Color(0xFFF1DEC4)];
+    final backgroundGradient =
+        isDark
+            ? const [Color(0xFF3A2921), Color(0xFF231717)]
+            : const [Color(0xFFF8EFD0), Color(0xFFF1DEC4)];
     final textColor = isDark ? Colors.white : const Color(0xFF2C1E1E);
     final subTextColor = isDark ? Colors.white70 : const Color(0xFF5B4545);
     final metaTextColor = isDark ? Colors.white60 : const Color(0xFF735D5D);
@@ -777,7 +757,10 @@ class _ProviderMenuCard extends StatelessWidget {
                               ),
                             ),
                             Semantics(
-                              label: isFavorite ? 'Bỏ ghim nguồn giá' : 'Ghim nguồn giá',
+                              label:
+                                  isFavorite
+                                      ? 'Bỏ ghim nguồn giá'
+                                      : 'Ghim nguồn giá',
                               button: true,
                               child: IconButton(
                                 onPressed: onToggleFavorite,
@@ -785,11 +768,13 @@ class _ProviderMenuCard extends StatelessWidget {
                                   isFavorite
                                       ? Icons.push_pin
                                       : Icons.push_pin_outlined,
-                                  color: isFavorite
-                                      ? AppTheme.accent
-                                      : Colors.white54,
+                                  color:
+                                      isFavorite
+                                          ? AppTheme.accent
+                                          : Colors.white54,
                                 ),
-                                tooltip: isFavorite ? 'Bỏ ghim' : 'Ghim nguồn này',
+                                tooltip:
+                                    isFavorite ? 'Bỏ ghim' : 'Ghim nguồn này',
                               ),
                             ),
                           ],
@@ -852,9 +837,10 @@ class _SummaryPreview extends StatelessWidget {
         color: Colors.black.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: summary!.hasError
-              ? Colors.orangeAccent.withValues(alpha: 0.5)
-              : Colors.white12,
+          color:
+              summary!.hasError
+                  ? Colors.orangeAccent.withValues(alpha: 0.5)
+                  : Colors.white12,
         ),
       ),
       child: Column(
@@ -880,27 +866,29 @@ class _SummaryPreview extends StatelessWidget {
                 ],
               ),
             ),
-          ...summary!.previewLines.take(2).map(
-            (line) => Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text(
-                '• $line',
-                style: TextStyle(
-                  color: summary!.hasError ? Colors.orangeAccent : Colors.white,
-                  height: 1.35,
+          ...summary!.previewLines
+              .take(2)
+              .map(
+                (line) => Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    '• $line',
+                    style: TextStyle(
+                      color:
+                          summary!.hasError
+                              ? Colors.orangeAccent
+                              : Colors.white,
+                      height: 1.35,
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
           if (summary!.lastUpdated != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 'Cập nhật: ${summary!.lastUpdated}',
-                style: const TextStyle(
-                  color: Colors.white60,
-                  fontSize: 12,
-                ),
+                style: const TextStyle(color: Colors.white60, fontSize: 12),
               ),
             ),
         ],
@@ -908,7 +896,6 @@ class _SummaryPreview extends StatelessWidget {
     );
   }
 }
-
 
 class _ProviderSkeletonCard extends StatelessWidget {
   const _ProviderSkeletonCard();
@@ -971,7 +958,6 @@ class _ProviderSkeletonCard extends StatelessWidget {
     );
   }
 }
-
 
 class _ProviderMenuItem {
   const _ProviderMenuItem({
